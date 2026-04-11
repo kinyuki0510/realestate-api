@@ -1,0 +1,25 @@
+SHELL := /bin/bash
+
+init:
+	@if [ ! -f app/pyproject.toml ]; then \
+		uv init --project app; \
+	fi
+	uv add --project app alembic sqlalchemy psycopg2-binary
+	uv add --project app fastapi uvicorn
+	cd app && uv run alembic init migration
+
+db_migrate:
+	@[ -n "$(msg)" ] || { echo "Usage: make db_migrate msg=\"your message\""; exit 1; }
+	cd app && uv run alembic revision --autogenerate -m "$(msg)"
+	cd app && uv run alembic upgrade head
+
+db_revision:
+	@[ -n "$(msg)" ] || { echo "Usage: make db_revision msg=\"your message\""; exit 1; }
+	cd app && uv run alembic revision -m "$(msg)"
+
+db_upgrade:
+	cd app && uv run alembic upgrade head
+
+db_reload:
+	@[ -n "$(env)" ] || { echo "Usage: make db_reload env=.env.poc"; exit 1; }
+	set -a; source $(env); set +a; bash reload.sh
