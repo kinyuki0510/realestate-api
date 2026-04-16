@@ -4,8 +4,7 @@ init:
 	@if [ ! -f app/pyproject.toml ]; then \
 		uv init --project app; \
 	fi
-	uv add --project app alembic sqlalchemy psycopg2-binary
-	uv add --project app fastapi uvicorn
+	uv add --project app alembic sqlalchemy psycopg2-binary python-jose passlib
 	cd app && uv run alembic init migration
 
 db_migrate:
