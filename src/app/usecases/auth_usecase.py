@@ -1,18 +1,14 @@
-import os
 from datetime import datetime, timedelta, timezone
 
 from jose import jwt
 from passlib.context import CryptContext
 
+from ..config import settings
 from ..exceptions import AuthError
 from ..repositories import user_repositories
 from ..schemas.user import LoginRequest, TokenResponse, UserCreate, UserResponse
 
 _crypt_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-_SECRET = os.environ["JWT_SECRET"]
-_ALGORITHM = os.environ.get("JWT_ALGORITHM", "HS256")
-_EXPIRE_MINUTES = int(os.environ.get("JWT_EXPIRE_MINUTES", "60"))
 
 
 def _hash_password(plain: str) -> str:
@@ -24,8 +20,8 @@ def _verify_password(plain: str, hashed: str) -> bool:
 
 
 def _create_token(user_id: int) -> str:
-    expire = datetime.now(timezone.utc) + timedelta(minutes=_EXPIRE_MINUTES)
-    return jwt.encode({"sub": str(user_id), "exp": expire}, _SECRET, algorithm=_ALGORITHM)
+    expire = datetime.now(timezone.utc) + timedelta(minutes=settings.jwt_expire_minutes)
+    return jwt.encode({"sub": str(user_id), "exp": expire}, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
 def register(data: UserCreate) -> UserResponse:

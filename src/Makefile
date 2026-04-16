@@ -4,8 +4,8 @@ init:
 	@if [ ! -f app/pyproject.toml ]; then \
 		uv init --project app; \
 	fi
-	uv add --project app alembic sqlalchemy psycopg2-binary python-jose passlib
-	cd app && uv run alembic init migration
+	uv add --project app alembic sqlalchemy psycopg2-binary python-jose passlib pydantic-settings
+	@if [ ! -d app/migration ]; then cd app && uv run alembic init migration; fi
 
 db_migrate:
 	@[ -n "$(msg)" ] || { echo "Usage: make db_migrate msg=\"your message\""; exit 1; }
