@@ -5,15 +5,15 @@ Revises: 0e6b36df5d35
 Create Date: 2026-04-11 12:31:40.630994
 
 """
+
 from typing import Sequence, Union
 
 from alembic import op
-import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'f965c63f3b69'
-down_revision: Union[str, Sequence[str], None] = '0e6b36df5d35'
+revision: str = "f965c63f3b69"
+down_revision: Union[str, Sequence[str], None] = "0e6b36df5d35"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

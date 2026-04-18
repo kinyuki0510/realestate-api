@@ -1,25 +1,32 @@
+from fastapi import Depends
 from sqlalchemy.exc import IntegrityError
 
-from .session import get_session
+from .session_manager import SessionManager, get_session_manager
 from ..exceptions import DuplicateEmailError
 from ..models import User
 
 
-def get_user_by_id(user_id: int) -> User | None:
-    with get_session() as session:
-        return session.query(User).filter(User.id == user_id).first()
+class UserRepository:
+    def __init__(self, session_manager: SessionManager):
+        self._session_manager = session_manager
+
+    def get_user_by_id(self, user_id: int) -> User | None:
+        with self._session_manager.get_session() as session:
+            return session.query(User).filter(User.id == user_id).first()
+
+    def get_user_by_email(self, email: str) -> User | None:
+        with self._session_manager.get_session() as session:
+            return session.query(User).filter(User.email == email).first()
+
+    def create_user(self, name: str, email: str, hashed_password: str) -> User:
+        try:
+            with self._session_manager.get_session() as session:
+                user = User(name=name, email=email, password=hashed_password)
+                session.add(user)
+                return user
+        except IntegrityError:
+            raise DuplicateEmailError(f"Email already registered: {email}")
 
 
-def get_user_by_email(email: str) -> User | None:
-    with get_session() as session:
-        return session.query(User).filter(User.email == email).first()
-
-
-def create_user(name: str, email: str, hashed_password: str) -> User:
-    try:
-        with get_session() as session:
-            user = User(name=name, email=email, password=hashed_password)
-            session.add(user)
-            return user
-    except IntegrityError:
-        raise DuplicateEmailError(f"Email already registered: {email}")
+def get_user_repository(session_manager: SessionManager = Depends(get_session_manager)):
+    return UserRepository(session_manager)

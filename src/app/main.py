@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.requests import Request
 from fastapi.responses import JSONResponse
 
+
 from .exceptions import AppError, AuthError, DuplicateEmailError
 from .routers import user_router as user
 from .routers import api
@@ -39,3 +40,5 @@ async def unknown_error_handler(request: Request, exc: Exception) -> JSONRespons
 app.include_router(api.router, prefix="/api")
 app.include_router(user.router, prefix="/api")
 app.include_router(auth.router, prefix="/auth")
+
+# Register Dependency
