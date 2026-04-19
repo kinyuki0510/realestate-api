@@ -17,6 +17,8 @@ os.environ.update(_test_env)
 
 from fastapi.testclient import TestClient  # noqa: E402
 from app.main import app  # noqa: E402
+from app.repositories.session_manager import get_session_manager  # noqa: E402
+from sqlalchemy import text  # noqa: E402
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -33,6 +35,13 @@ def client():
         yield c
 
 
+@pytest.fixture(autouse=True)
+def cleanup_db():
+    yield
+    with get_session_manager().get_session() as session:
+        session.execute(text("TRUNCATE TABLE users RESTART IDENTITY CASCADE"))
+
+
 @pytest.fixture
 def settings():
-    return Settings("../.env.test")
+    return Settings()
