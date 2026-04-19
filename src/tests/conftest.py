@@ -4,8 +4,15 @@ import subprocess
 import pytest
 from dotenv import dotenv_values
 
+from app.config import Settings
+
 # app import前に環境変数をテスト用に差し替える
-_test_env = dotenv_values("../.env.test")
+_values = dotenv_values("../.env.test")
+_test_env: dict[str, str] = {}
+for k, v in _values.items():
+    if v is not None:
+        _test_env[k] = v
+        
 os.environ.update(_test_env)
 
 from fastapi.testclient import TestClient  # noqa: E402
@@ -24,3 +31,8 @@ def migrate():
 def client():
     with TestClient(app) as c:
         yield c
+
+
+@pytest.fixture
+def settings():
+    return Settings("../.env.test")

@@ -14,13 +14,14 @@ test_run:
 	cd app && uv run pytest ../tests; code=$$?; [ $$code -eq 5 ] && exit 0 || exit $$code
 
 lint:
-	uv run --project app --with ruff ruff check app $(if $(fix),--fix,)
+	uv run --project app --with ruff ruff check app tests $(if $(fix),--fix,)
 
 format:
-	uv run --project app --with ruff ruff format $(if $(file),$(file),app)
+	uv run --project app --with ruff ruff format $(if $(file),$(file),app tests)
 
 typecheck:
-	uv run --project app --with mypy mypy app --explicit-package-bases --ignore-missing-imports
+	uv run --project app --with mypy mypy app tests --explicit-package-bases --ignore-missing-imports
+	#uv run --project app --with mypy mypy app tests --explicit-package-bases
 
 check: lint format typecheck
 

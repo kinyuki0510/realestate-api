@@ -9,13 +9,11 @@ from app.exceptions import AuthError
 from app.models import User
 from app.usecases.auth_usecase import AuthUsecase
 
-_SETTINGS = Settings()
 
-
-def _make_usecase(user: User | None = None) -> AuthUsecase:
+def _make_usecase(settings: Settings, user: User | None = None) -> AuthUsecase:
     mock_repo = MagicMock()
     mock_repo.get_user_by_email.return_value = user
-    return AuthUsecase(mock_repo, _SETTINGS)
+    return AuthUsecase(mock_repo, settings)
 
 
 def _make_user(password: str = "password123") -> User:
@@ -25,42 +23,42 @@ def _make_user(password: str = "password123") -> User:
     return user
 
 
-def test_login_user_not_found():
-    usecase = _make_usecase(user=None)
+def test_login_user_not_found(settings: Settings):
+    usecase = _make_usecase(settings, user=None)
     with pytest.raises(AuthError):
         usecase.login(MagicMock(email="a@example.com", password="pass"))
 
 
-def test_login_wrong_password():
+def test_login_wrong_password(settings: Settings):
     user = _make_user(password="correct")
-    usecase = _make_usecase(user=user)
+    usecase = _make_usecase(settings, user=user)
     with pytest.raises(AuthError):
         usecase.login(MagicMock(email="a@example.com", password="wrong"))
 
 
-def test_login_returns_token():
+def test_login_returns_token(settings: Settings):
     user = _make_user(password="password123")
-    usecase = _make_usecase(user=user)
+    usecase = _make_usecase(settings, user=user)
     result = usecase.login(MagicMock(email="a@example.com", password="password123"))
     assert result.access_token
 
 
-def test_login_token_contains_user_id():
+def test_login_token_contains_user_id(settings: Settings):
     user = _make_user()
-    usecase = _make_usecase(user=user)
+    usecase = _make_usecase(settings, user=user)
     result = usecase.login(MagicMock(email="a@example.com", password="password123"))
-    payload = jwt.decode(result.access_token, _SETTINGS.jwt_secret, algorithms=[_SETTINGS.jwt_algorithm])
+    payload = jwt.decode(result.access_token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
     assert payload["sub"] == str(user.id)
 
 
-def test_login_token_expire():
+def test_login_token_expire(settings: Settings):
     user = _make_user()
-    usecase = _make_usecase(user=user)
+    usecase = _make_usecase(settings, user=user)
     before = datetime.now(timezone.utc)
     result = usecase.login(MagicMock(email="a@example.com", password="password123"))
-    payload = jwt.decode(result.access_token, _SETTINGS.jwt_secret, algorithms=[_SETTINGS.jwt_algorithm])
+    payload = jwt.decode(result.access_token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
     expire = datetime.fromtimestamp(payload["exp"], tz=timezone.utc)
     expected = before.replace(second=0, microsecond=0)
     actual = expire.replace(second=0, microsecond=0)
     assert actual >= expected
-    assert (expire - before).seconds <= _SETTINGS.jwt_expire_minutes * 60
+    assert (expire - before).seconds <= settings.jwt_expire_minutes * 60
