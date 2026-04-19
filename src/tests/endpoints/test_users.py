@@ -4,8 +4,8 @@ _USER = {"name": "Test User", "email": "test@example.com", "password": "password
 
 
 def _register_and_login(client: TestClient) -> tuple[dict, str]:
-    body = client.post("/auth/register", json=_USER).json()
-    token = client.post("/auth/login", json={"email": _USER["email"], "password": _USER["password"]}).json()["access_token"]
+    body = client.post("/api/auth/register", json=_USER).json()
+    token = client.post("/api/auth/login", json={"email": _USER["email"], "password": _USER["password"]}).json()["access_token"]
     return body, token
 
 

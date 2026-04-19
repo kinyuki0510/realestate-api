@@ -4,7 +4,7 @@ _USER = {"name": "Test User", "email": "test@example.com", "password": "password
 
 
 def test_register(client: TestClient):
-    response = client.post("/auth/register", json=_USER)
+    response = client.post("/api/auth/register", json=_USER)
     assert response.status_code == 201
     body = response.json()
     assert body["name"] == _USER["name"]
@@ -14,19 +14,19 @@ def test_register(client: TestClient):
 
 
 def test_register_duplicate_email(client: TestClient):
-    client.post("/auth/register", json=_USER)
-    response = client.post("/auth/register", json=_USER)
+    client.post("/api/auth/register", json=_USER)
+    response = client.post("/api/auth/register", json=_USER)
     assert response.status_code == 409
 
 
 def test_login(client: TestClient):
-    client.post("/auth/register", json=_USER)
-    response = client.post("/auth/login", json={"email": _USER["email"], "password": _USER["password"]})
+    client.post("/api/auth/register", json=_USER)
+    response = client.post("/api/auth/login", json={"email": _USER["email"], "password": _USER["password"]})
     assert response.status_code == 200
     assert "access_token" in response.json()
 
 
 def test_login_wrong_password(client: TestClient):
-    client.post("/auth/register", json=_USER)
-    response = client.post("/auth/login", json={"email": _USER["email"], "password": "wrongpassword"})
+    client.post("/api/auth/register", json=_USER)
+    response = client.post("/api/auth/login", json={"email": _USER["email"], "password": "wrongpassword"})
     assert response.status_code == 401

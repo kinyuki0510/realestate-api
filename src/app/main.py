@@ -39,6 +39,6 @@ async def unknown_error_handler(request: Request, exc: Exception) -> JSONRespons
 
 app.include_router(api.router, prefix="/api")
 app.include_router(user.router, prefix="/api")
-app.include_router(auth.router, prefix="/auth")
+app.include_router(auth.router, prefix="/api/auth")
 
 # Register Dependency

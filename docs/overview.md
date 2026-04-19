@@ -23,13 +23,13 @@ Python + Docker + FastAPI + 認証の実務スキル習得。Anthropic SDKを組
 
 | メソッド | パス                    | 説明                                          | 認証 | 状態   |
 | -------- | ----------------------- | --------------------------------------------- | ---- | ------ |
-| POST     | `/auth/register`        | ユーザー登録                                  | 不要 | 実装済 |
-| POST     | `/auth/login`           | JWT取得                                       | 不要 | 実装済 |
+| POST     | `/api/auth/register`    | ユーザー登録                                  | 不要 | 実装済 |
+| POST     | `/api/auth/login`       | JWT取得                                       | 不要 | 実装済 |
 | GET      | `/api/users/{user_id}`  | ユーザー取得（ID）                            | 必要 | 実装済 |
 | GET      | `/api/users`            | ユーザー取得（email）                         | 必要 | 実装済 |
 | POST     | `/chat`                 | Agentにメッセージ送信                         | 必要 | 未実装 |
 | GET      | `/chat/history`         | 会話履歴取得                                  | 必要 | 未実装 |
-| GET      | `/summary`              | 地域・期間を指定してAgentが分析サマリーを返す | 必要 | 未実装 |
+| POST     | `/summary`              | 地域・期間を指定してAgentが分析サマリーを返す | 必要 | 未実装 |
 
 ## データ
 
