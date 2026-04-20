@@ -2,6 +2,9 @@ from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+_MASKED = "***"
+_SENSITIVE_FIELDS = {"jwt_secret", "anthropic_api_key", "database_url"}
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(extra="ignore")
@@ -13,11 +16,13 @@ class Settings(BaseSettings):
     database_url: str
     anthropic_api_key: str
 
-    def __init__(self, env_file: str = ".env.poc"):
-        super().__init__(_env_file=env_file)
-        print(self.model_dump())
+    def safe_dump(self) -> dict:
+        return {
+            k: _MASKED if k in _SENSITIVE_FIELDS else v
+            for k, v in self.model_dump().items()
+        }
 
 
 @lru_cache
-def get_settings(env_file: str = ".env.poc") -> Settings:
-    return Settings(env_file)
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]

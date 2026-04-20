@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from sqlalchemy import DateTime, Identity, Integer, String
+from sqlalchemy import BigInteger, DateTime, Identity, Integer, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -75,13 +75,13 @@ class Trade(Base):
     prefecture: Mapped[str | None] = mapped_column(String, nullable=True)
     municipality: Mapped[str | None] = mapped_column(String, nullable=True)
     district_name: Mapped[str | None] = mapped_column(String, nullable=True)
-    trade_price: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    price_per_unit: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    trade_price: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    price_per_unit: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     nearest_station: Mapped[str | None] = mapped_column(String, nullable=True)
     nearest_station_distance: Mapped[str | None] = mapped_column(String, nullable=True)
     floor_plan: Mapped[str | None] = mapped_column(String, nullable=True)
     area: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    unit_price: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    unit_price: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     land_shape: Mapped[str | None] = mapped_column(String, nullable=True)
     frontage: Mapped[str | None] = mapped_column(String, nullable=True)
     total_floor_area: Mapped[int | None] = mapped_column(Integer, nullable=True)

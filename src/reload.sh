@@ -11,8 +11,11 @@ json_file=$(mktemp -p "$temp_dir" --suffix=.json)
 zip_file=$(mktemp -p "$temp_dir" --suffix=.zip)
 
 curl -H "ocp-apim-subscription-key: 6da659233e9c4d3b9daaedfb22c750d9" \
-    "https://www.reinfolib.mlit.go.jp/in-api/api-aur/aur/csv/transactionPrices?language=ja&areaCondition=address&prefecture=12&transactionPrice=true&closedPrice=true&kind=residential&seasonFrom=20253&seasonTo=20253" \
+    "https://www.reinfolib.mlit.go.jp/in-api/api-aur/aur/csv/transactionPrices?language=ja&areaCondition=address&prefecture=12&transactionPrice=true&closedPrice=true&kind=residential&seasonFrom=20252&seasonTo=20253" \
     -o "$json_file"
+#curl -H "ocp-apim-subscription-key: 6da659233e9c4d3b9daaedfb22c750d9" \
+#    "https://www.reinfolib.mlit.go.jp/in-api/api-aur/aur/csv/transactionPrices?language=ja&areaCondition=address&prefecture=12&transactionPrice=true&closedPrice=true&kind=residential&seasonFrom=20053&seasonTo=20253" \
+#    -o "$json_file"
 
 # base64エンコードされたZIPを取り出してデコード
 jq -r '.body' "$json_file" | base64 -d > "$zip_file"
@@ -107,10 +110,10 @@ iconv -f CP932 -t UTF-8 "$csv_file" | tr -d '\r' > "$csv_utf8"
     district_name,
     nearest_station,
     nearest_station_distance,
-    extract_int(trade_price),
-    extract_int(price_per_unit),
+    extract_bigint(trade_price),
+    extract_bigint(price_per_unit),
     extract_int(area),
-    extract_int(unit_price),
+    extract_bigint(unit_price),
     land_shape,
     frontage,
     extract_int(total_floor_area),

@@ -60,26 +60,21 @@ class SummaryUsecase:
             response = self._anthropic_client.send(messages, _TOOLS, _SYSTEM)
 
             if response.stop_reason == "tool_use":
-                tool_use = next(b for b in response.content if b.type == "tool_use")
-                sql = str(tool_use.input["sql"])
-                executed_sql = sql
-                rows = self._trade_repository.execute_query(sql)
-
+                tool_uses = [b for b in response.content if b.type == "tool_use"]
                 messages.append({"role": "assistant", "content": response.content})
-                messages.append(
-                    {
-                        "role": "user",
-                        "content": [
-                            {
-                                "type": "tool_result",
-                                "tool_use_id": tool_use.id,
-                                "content": json.dumps(
-                                    rows, ensure_ascii=False, default=str
-                                ),
-                            }
-                        ],
-                    }
-                )
+
+                tool_results = []
+                for tool_use in tool_uses:
+                    sql = str(tool_use.input["sql"])
+                    executed_sql = sql
+                    rows = self._trade_repository.execute_query(sql)
+                    tool_results.append({
+                        "type": "tool_result",
+                        "tool_use_id": tool_use.id,
+                        "content": json.dumps(rows, ensure_ascii=False, default=str),
+                    })
+
+                messages.append({"role": "user", "content": tool_results})
             else:
                 summary = next(b for b in response.content if b.type == "text").text
                 return SummaryResponse(summary=summary, sql=executed_sql)

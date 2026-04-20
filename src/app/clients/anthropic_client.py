@@ -2,13 +2,12 @@ from anthropic import Anthropic
 from anthropic.types import Message, MessageParam, ToolParam
 from functools import lru_cache
 
-from ..config import Settings, get_settings
-from fastapi import Depends
+from ..config import get_settings
 
 
 class AnthropicClient:
-    def __init__(self, settings: Settings):
-        self._client = Anthropic(api_key=settings.anthropic_api_key)
+    def __init__(self, api_key: str):
+        self._client = Anthropic(api_key=api_key)
 
     def send(
         self,
@@ -27,9 +26,9 @@ class AnthropicClient:
 
 
 @lru_cache
-def _get_anthropic_client_singleton(settings: Settings) -> AnthropicClient:
-    return AnthropicClient(settings)
+def _get_anthropic_client_singleton() -> AnthropicClient:
+    return AnthropicClient(get_settings().anthropic_api_key)
 
 
-def get_anthropic_client(settings: Settings = Depends(get_settings)) -> AnthropicClient:
-    return _get_anthropic_client_singleton(settings)
+def get_anthropic_client() -> AnthropicClient:
+    return _get_anthropic_client_singleton()
