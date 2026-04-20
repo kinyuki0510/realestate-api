@@ -62,9 +62,9 @@ db_restore:
 	docker compose exec -T db psql -U $$POSTGRES_USER $$POSTGRES_DB < $(file)
 
 # db_squash: 本番初回リリース直前に1回だけ使用。それ以降は封印。
-# db_squash:
-# 	@[ -n "$(msg)" ] || { echo "Usage: make db_squash msg=\"initial\" env=.env.poc"; exit 1; }
-# 	set -a; source $(or $(env),.env.poc); set +a; cd app && uv run alembic downgrade base
-# 	find app/migration/versions -name "*.py" -not -name "__init__.py" -delete
-# 	set -a; source $(or $(env),.env.poc); set +a; cd app && uv run alembic revision --autogenerate -m "$(msg)"
-# 	set -a; source $(or $(env),.env.poc); set +a; cd app && uv run alembic upgrade head
+#db_squash:
+	#@[ -n "$(msg)" ] || { echo "Usage: make db_squash msg=\"initial\" env=.env.poc"; exit 1; }
+	#set -a; source $(or $(env),.env.poc); set +a; cd app && uv run alembic downgrade base
+	#find app/migration/versions -name "*.py" -not -name "__init__.py" -delete
+	#set -a; source $(or $(env),.env.poc); set +a; cd app && uv run alembic revision --autogenerate -m "$(msg)"
+	#set -a; source $(or $(env),.env.poc); set +a; cd app && uv run alembic upgrade head
