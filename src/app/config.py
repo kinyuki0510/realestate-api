@@ -11,9 +11,11 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 60
 
     database_url: str
+    anthropic_api_key: str
 
     def __init__(self, env_file: str = ".env.poc"):
         super().__init__(_env_file=env_file)
+        print(self.model_dump())
 
 
 @lru_cache

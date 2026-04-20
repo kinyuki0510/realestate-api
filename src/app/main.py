@@ -4,11 +4,13 @@ from fastapi import FastAPI
 from fastapi.requests import Request
 from fastapi.responses import JSONResponse
 
+from app.config import get_settings
 
 from .exceptions import AppError, AuthError, DuplicateEmailError
 from .routers import user_router as user
 from .routers import api
 from .routers import auth_router as auth
+from .routers import summary_router as summary
 
 _STATUS_MAP: dict[type[AppError], int] = {
     DuplicateEmailError: 409,
@@ -40,5 +42,7 @@ async def unknown_error_handler(request: Request, exc: Exception) -> JSONRespons
 app.include_router(api.router, prefix="/api")
 app.include_router(user.router, prefix="/api")
 app.include_router(auth.router, prefix="/api/auth")
+app.include_router(summary.router, prefix="/api")
 
-# Register Dependency
+# Initialize
+get_settings(".env.poc")

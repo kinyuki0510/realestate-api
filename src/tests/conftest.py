@@ -12,7 +12,7 @@ _test_env: dict[str, str] = {}
 for k, v in _values.items():
     if v is not None:
         _test_env[k] = v
-        
+
 os.environ.update(_test_env)
 
 from fastapi.testclient import TestClient  # noqa: E402

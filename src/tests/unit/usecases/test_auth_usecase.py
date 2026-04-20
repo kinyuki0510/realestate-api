@@ -47,7 +47,9 @@ def test_login_token_contains_user_id(settings: Settings):
     user = _make_user()
     usecase = _make_usecase(settings, user=user)
     result = usecase.login(MagicMock(email="a@example.com", password="password123"))
-    payload = jwt.decode(result.access_token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
+    payload = jwt.decode(
+        result.access_token, settings.jwt_secret, algorithms=[settings.jwt_algorithm]
+    )
     assert payload["sub"] == str(user.id)
 
 
@@ -56,7 +58,9 @@ def test_login_token_expire(settings: Settings):
     usecase = _make_usecase(settings, user=user)
     before = datetime.now(timezone.utc)
     result = usecase.login(MagicMock(email="a@example.com", password="password123"))
-    payload = jwt.decode(result.access_token, settings.jwt_secret, algorithms=[settings.jwt_algorithm])
+    payload = jwt.decode(
+        result.access_token, settings.jwt_secret, algorithms=[settings.jwt_algorithm]
+    )
     expire = datetime.fromtimestamp(payload["exp"], tz=timezone.utc)
     expected = before.replace(second=0, microsecond=0)
     actual = expire.replace(second=0, microsecond=0)

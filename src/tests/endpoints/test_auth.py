@@ -21,12 +21,16 @@ def test_register_duplicate_email(client: TestClient):
 
 def test_login(client: TestClient):
     client.post("/api/auth/register", json=_USER)
-    response = client.post("/api/auth/login", json={"email": _USER["email"], "password": _USER["password"]})
+    response = client.post(
+        "/api/auth/login", json={"email": _USER["email"], "password": _USER["password"]}
+    )
     assert response.status_code == 200
     assert "access_token" in response.json()
 
 
 def test_login_wrong_password(client: TestClient):
     client.post("/api/auth/register", json=_USER)
-    response = client.post("/api/auth/login", json={"email": _USER["email"], "password": "wrongpassword"})
+    response = client.post(
+        "/api/auth/login", json={"email": _USER["email"], "password": "wrongpassword"}
+    )
     assert response.status_code == 401

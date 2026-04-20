@@ -4,7 +4,7 @@ init:
 	@if [ ! -f app/pyproject.toml ]; then \
 		uv init --project app; \
 	fi
-	uv add --project app --no-group test alembic sqlalchemy psycopg2-binary python-jose passlib pydantic-settings
+	uv add --project app --no-group test alembic sqlalchemy psycopg2-binary python-jose passlib pydantic-settings anthropic
 	@if [ ! -d app/migration ]; then cd app && uv run alembic init migration; fi
 
 test_init:
